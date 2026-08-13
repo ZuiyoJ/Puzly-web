@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puzly — Every founder needs the missing piece.</title>
+<style>
+/* ================= BASE ================= */
+:root{
+  --yellow:#FFD900;
+  --ink:#0B0B0B;
+  --white:#FFFFFF;
+  --paper:#F6F6F2;
+  --line:#E9E9E4;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--white);color:var(--ink);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:var(--yellow);color:#111}
+img{display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;border:0;cursor:pointer;background:none}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
+  padding:9px 18px;border-radius:999px;
+}
+.sec-title{
+  font-size:clamp(38px,5.4vw,66px);font-weight:900;letter-spacing:-.03em;line-height:1.08;
+}
+.sec-sub{font-size:17px;line-height:1.8;max-width:620px}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(38px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* ================= PROGRESS BAR ================= */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--yellow);z-index:200}
+
+/* ================= NAV ================= */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;color:#fff;
+  transition:background .3s,box-shadow .3s,backdrop-filter .3s,color .3s;
+}
+nav.scrolled{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+.nav-in{max-width:1180px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px;letter-spacing:-.02em}
+.brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:28px;font-size:14px;font-weight:700}
+.nav-links a{opacity:.75;transition:opacity .2s}
+.nav-links a:hover{opacity:1}
+.nav-cta{
+  background:var(--yellow);color:#111;padding:11px 22px;border-radius:999px;
+  font-weight:900;font-size:14px;transition:transform .2s var(--ease),box-shadow .2s;
+}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,217,0,.45)}
+@media(max-width:760px){.nav-links a:not(.nav-cta){display:none}}
+
+/* ================= HERO ================= */
+.hero{
+  min-height:100vh;background:var(--ink);color:var(--white);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;position:relative;overflow:hidden;padding:120px 24px 80px;
+}
+.hero-glow{
+  position:absolute;width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,217,0,.16),transparent 62%);
+  top:50%;left:50%;transform:translate(-50%,-58%);pointer-events:none;
+}
+.piece-float{position:absolute;pointer-events:none;will-change:transform;z-index:1}
+.piece-float svg{animation:floatY 7s ease-in-out infinite;display:block}
+.pf-1{top:16%;left:9%}.pf-1 svg{width:88px;animation-delay:0s}
+.pf-2{top:64%;left:15%}.pf-2 svg{width:56px;animation-delay:1.4s}
+.pf-3{top:22%;right:11%}.pf-3 svg{width:110px;animation-delay:.7s}
+.pf-4{top:70%;right:16%}.pf-4 svg{width:64px;animation-delay:2.1s}
+.pf-5{top:44%;left:46%;opacity:.5}.pf-5 svg{width:40px;animation-delay:2.8s}
+.pf-big{top:50%;left:50%;transform:translate(-50%,-50%);opacity:.07}
+.pf-big svg{width:520px;animation:spinSlow 60s linear infinite}
+@keyframes floatY{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-22px) rotate(6deg)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+.hero-in{position:relative;z-index:2;max-width:1000px}
+.hero-tag{
+  background:var(--yellow);color:#111;
+  animation:popIn .8s var(--ease) .1s both;
+}
+.hero h1{
+  margin:30px 0 8px;
+  font-size:clamp(50px,8.6vw,116px);
+  font-weight:900;letter-spacing:-.035em;line-height:1.03;
+}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);animation:lineUp 1s var(--ease) forwards}
+.hero h1 .line:nth-child(1) span{animation-delay:.18s}
+.hero h1 .line:nth-child(2) span{animation-delay:.32s}
+.hero h1 .line:nth-child(3) span{animation-delay:.46s}
+.hero h1 .hl{color:var(--yellow);position:relative;white-space:nowrap}
+.hero h1 .hl svg{display:inline-block;width:.62em;height:.62em;margin-left:.06em;vertical-align:-.04em;animation:piecePop .7s var(--ease) 1.2s both}
+@keyframes lineUp{to{transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes piecePop{from{opacity:0;transform:scale(.3) rotate(-40deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.hero p{
+  margin:26px auto 0;max-width:600px;color:rgba(255,255,255,.62);
+  font-size:17px;line-height:1.85;
+  animation:fadeUp .9s var(--ease) .75s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero-cta{display:flex;gap:14px;justify-content:center;margin-top:42px;flex-wrap:wrap;animation:fadeUp .9s var(--ease) .9s both}
+.btn-y,.btn-o{
+  padding:17px 34px;border-radius:999px;font-weight:900;font-size:15.5px;
+  display:inline-flex;align-items:center;gap:9px;
+  transition:transform .25s var(--ease),box-shadow .25s;
+}
+.btn-y{background:var(--yellow);color:#111}
+.btn-y:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 34px rgba(255,217,0,.4)}
+.btn-o{border:1.5px solid rgba(255,255,255,.28);color:#fff}
+.btn-o:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.6)}
+.hero-meta{
+  margin-top:56px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .9s var(--ease) 1.05s both;
+}
+.hero-meta span{
+  font-size:12.5px;font-weight:700;color:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;
+}
+.scroll-hint{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.4);font-size:20px;animation:bob 1.8s ease-in-out infinite;z-index:2;
+}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,9px)}}
+
+/* ================= MARQUEE ================= */
+.marquee{background:var(--yellow);overflow:hidden;padding:18px 0;border-top:1px solid #111;border-bottom:1px solid #111}
+.mq-track{display:flex;width:max-content;white-space:nowrap;animation:mq 26s linear infinite}
+.mq-track span{
+  font-size:15px;font-weight:900;letter-spacing:.14em;color:#111;
+  padding:0 26px;display:inline-flex;align-items:center;gap:26px;
+}
+.mq-track span::after{content:"●";font-size:8px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ================= SECTIONS ================= */
+section{padding:120px 0}
+.sec-head{margin-bottom:64px}
+.eyebrow.dark{background:#111;color:var(--yellow)}
+.eyebrow.light{border:1px solid var(--line);color:#666}
+.eyebrow.yellow{background:var(--yellow);color:#111}
+
+/* problem */
+.problem-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.p-card{
+  background:var(--white);border:1px solid var(--line);border-radius:26px;padding:38px 32px;
+  transition:transform .35s var(--ease),box-shadow .35s;
+}
+.p-card:hover{transform:translateY(-10px);box-shadow:0 24px 48px rgba(0,0,0,.09)}
+.p-card .ic{
+  width:54px;height:54px;border-radius:16px;background:var(--yellow);
+  display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:22px;
+}
+.p-card h3{font-size:20px;font-weight:900;margin-bottom:12px;letter-spacing:-.01em}
+.p-card p{font-size:14.5px;line-height:1.8;color:#666}
+
+/* solution (dark) */
+.dark-sec{background:var(--ink);color:var(--white)}
+.dark-sec .sec-sub{color:rgba(255,255,255,.6)}
+.sol-big{
+  font-size:clamp(34px,4.8vw,58px);font-weight:900;letter-spacing:-.03em;line-height:1.25;max-width:900px;
+}
+.sol-big .no{color:rgba(255,255,255,.35);text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--yellow)}
+.sol-big .yes{color:var(--yellow)}
+.sol-pills{display:flex;gap:12px;flex-wrap:wrap;margin-top:48px}
+.sol-pills span{
+  border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);
+  border-radius:999px;padding:13px 24px;font-weight:800;font-size:14px;
+  transition:.25s;
+}
+.sol-pills span:hover{background:var(--yellow);color:#111;border-color:var(--yellow);transform:translateY(-3px)}
+
+/* product */
+.prod-sec{background:var(--paper)}
+.prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.f-card{
+  background:var(--white);border:1px solid var(--line);border-radius:28px;padding:44px 38px;
+  transition:transform .35s var(--ease),box-shadow .35s,border-color .35s;
+  position:relative;overflow:hidden;
+}
+.f-card:hover{transform:translateY(-8px);box-shadow:0 26px 52px rgba(0,0,0,.1);border-color:var(--yellow)}
+.f-card .num{
+  position:absolute;top:26px;right:32px;font-size:15px;font-weight:900;color:#d8d8d0;letter-spacing:.1em;
+}
+.f-card .ic{
+  width:60px;height:60px;border-radius:18px;background:var(--ink);color:var(--yellow);
+  display:flex;align-items:center;justify-content:center;font-size:27px;margin-bottom:26px;
+  transition:transform .35s var(--ease);
+}
+.f-card:hover .ic{transform:rotate(-8deg) scale(1.08)}
+.f-card h3{font-size:23px;font-weight:900;margin-bottom:6px;letter-spacing:-.02em}
+.f-card h3 small{font-size:13px;font-weight:800;color:#999;margin-left:8px;letter-spacing:.06em}
+.f-card p{font-size:14.5px;line-height:1.8;color:#666}
+
+/* match engine (dark) */
+.pz-arena{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,54px);margin:70px 0 54px;flex-wrap:wrap}
+.pz{width:clamp(170px,24vw,250px);aspect-ratio:1;position:relative;transition:transform 1.1s var(--ease),opacity 1.1s var(--ease)}
+.pz svg.pz-shape{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 36px rgba(0,0,0,.45))}
+.pz .pz-body{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 20%;gap:8px;
+}
+.pz .pz-body small{font-size:11.5px;font-weight:900;letter-spacing:.24em}
+.pz .pz-body b{font-size:clamp(14px,1.6vw,17.5px);font-weight:900;line-height:1.5;letter-spacing:-.01em}
+.pz-left{transform:translateX(-90px) rotate(-8deg);opacity:0}
+.pz-right{transform:translateX(90px) rotate(8deg);opacity:0}
+.pz-arena.in .pz-left{transform:translateX(6px) rotate(-2deg);opacity:1}
+.pz-arena.in .pz-right{transform:translateX(-6px) rotate(2deg);opacity:1}
+.pz-yellow .pz-body{color:#111}
+.pz-white .pz-body{color:#111}
+.pz-plus{
+  font-size:clamp(34px,4vw,52px);font-weight:900;color:var(--yellow);
+  opacity:0;transform:scale(.4);transition:.7s var(--ease) .5s;
+}
+.pz-arena.in .pz-plus{opacity:1;transform:scale(1)}
+.match-formula{
+  text-align:center;font-size:clamp(16px,2.4vw,22px);font-weight:900;letter-spacing:-.01em;
+  color:rgba(255,255,255,.85);line-height:2;
+}
+.match-formula .hl{color:var(--yellow)}
+.dim-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+.dim-chips span{
+  font-size:13px;font-weight:800;color:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 18px;transition:.25s;
+}
+.dim-chips span:hover{background:rgba(255,217,0,.14);border-color:var(--yellow);color:var(--yellow)}
+
+/* journey */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:20px}
+.step{
+  background:var(--white);border:1px solid var(--line);border-radius:22px;padding:28px 20px;
+  text-align:center;position:relative;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;
+}
+.step:hover{transform:translateY(-8px);border-color:var(--yellow);box-shadow:0 18px 36px rgba(0,0,0,.08)}
+.step .n{
+  width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--yellow);
+  font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+}
+.step b{display:block;font-size:15.5px;font-weight:900;margin-bottom:6px}
+.step small{font-size:12px;color:#888;line-height:1.6;display:block}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
+
+/* vision (yellow) */
+.vision{background:var(--yellow);text-align:center;padding:130px 24px}
+.vision h2{
+  font-size:clamp(52px,9vw,130px);font-weight:900;letter-spacing:-.04em;line-height:1.02;color:#111;
+}
+.vision h2 .row{display:block;overflow:hidden}
+.vision h2 .row span{display:inline-block;transform:translateY(110%);transition:transform 1s var(--ease)}
+.vision.in h2 .row span{transform:translateY(0)}
+.vision h2 .row:nth-child(2) span{transition-delay:.14s}
+
+/* contact (dark) */
+.contact-sec{text-align:center}
+.contact-sec .sec-sub{margin:22px auto 0}
+.email-btn{
+  margin-top:48px;display:inline-flex;align-items:center;gap:14px;
+  background:var(--yellow);color:#111;border-radius:999px;padding:22px 44px;
+  font-size:clamp(16px,2.6vw,23px);font-weight:900;letter-spacing:-.01em;
+  transition:transform .25s var(--ease),box-shadow .25s;
+}
+.email-btn:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 44px rgba(255,217,0,.42)}
+.email-btn .at{font-size:.8em}
+.copy-row{margin-top:20px}
+.copy-btn{
+  color:rgba(255,255,255,.6);font-size:13.5px;font-weight:700;
+  border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:10px 22px;transition:.25s;
+}
+.copy-btn:hover{color:var(--yellow);border-color:var(--yellow)}
+#copyToast{
+  position:fixed;bottom:30px;left:50%;transform:translate(-50%,80px);
+  background:var(--yellow);color:#111;font-weight:900;font-size:14px;
+  padding:13px 26px;border-radius:999px;transition:transform .4s var(--ease);z-index:300;
+}
+#copyToast.show{transform:translate(-50%,0)}
+
+/* footer */
+footer{background:var(--ink);color:rgba(255,255,255,.45);border-top:1px solid rgba(255,255,255,.1)}
+.foot-in{max-width:1180px;margin:0 auto;padding:40px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+.foot-in img{width:28px;height:28px;border-radius:7px}
+.foot-in b{color:#fff;font-weight:900}
+.foot-in .right{margin-left:auto}
+
+@media(max-width:760px){
+  section{padding:84px 0}
+  .problem-cards,.prod-grid{grid-template-columns:1fr}
+  .pf-3 svg{width:70px}.pf-1 svg{width:60px}
+  .hero-meta{gap:8px}
+}
+@media(max-width:560px){
+  .hero h1{font-size:clamp(38px,11.5vw,52px)}
+  .hero h1 .hl{white-space:normal}
+  .email-btn{padding:18px 26px;font-size:15px;gap:10px}
+  .pz-arena{gap:6px}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ================= NAV ================= -->
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <img src="puzly-logo.jpg" alt="Puzly" onerror="this.remove()">
+      <span>Puzly</span>
+    </a>
+    <div class="nav-links">
+      <a href="#problem">痛点</a>
+      <a href="#product">产品</a>
+      <a href="#match">匹配逻辑</a>
+      <a href="#journey">路径</a>
+      <a class="nav-cta" href="#contact">加入我们</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="hero-glow"></div>
+
+  <div class="piece-float pf-big"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 30 57 30 57 20 H80 V43 C70 43 70 57 80 57 V80 H57 C57 70 43 70 43 80 H25 V57 C35 57 35 43 25 43 Z" fill="#FFD900"/></svg></div>
+  <div class="piece-float pf-1" data-depth="18"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 30 57 30 57 20 H80 V43 C90 43 90 57 80 57 V80 H25 V57 C15 57 15 43 25 43 Z" fill="#FFD900"/></svg></div>
+  <div class="piece-float pf-2" data-depth="30"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V80 H25 Z" fill="none" stroke="#FFD900" stroke-width="3"/></svg></div>
+  <div class="piece-float pf-3" data-depth="14"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V43 C90 43 90 57 80 57 V80 H57 C57 90 43 90 43 80 H25 V57 C15 57 15 43 25 43 Z" fill="#FFD900"/></svg></div>
+  <div class="piece-float pf-4" data-depth="26"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 30 57 30 57 20 H80 V80 H57 C57 70 43 70 43 80 H25 V57 C15 57 15 43 25 43 Z" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".5"/></svg></div>
+  <div class="piece-float pf-5" data-depth="40"><svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V43 C70 43 70 57 80 57 V80 H57 C57 90 43 90 43 80 H25 Z" fill="#FFD900"/></svg></div>
+
+  <div class="hero-in">
+    <span class="eyebrow hero-tag">🧩 Puzly · 校园创业协作网络</span>
+    <h1>
+      <span class="line"><span>Every founder</span></span>
+      <span class="line"><span>needs the</span></span>
+      <span class="line"><span class="hl">missing piece.<svg viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V80 H25 Z" fill="#FFD900"/></svg></span></span>
+    </h1>
+    <p>Puzly 帮高校学生与年轻创业者找到能力互补的伙伴 —— 从认识、匹配，到组队，把想法做成真实的产品。</p>
+    <div class="hero-cta">
+      <a class="btn-y" href="#contact">加入我们 →</a>
+      <a class="btn-o" href="#product">了解产品</a>
+    </div>
+    <div class="hero-meta">
+      <span>🏫 覆盖 14 所香港高校</span>
+      <span>🧲 技能互补匹配</span>
+      <span>✉️ 校园邮箱实名认证</span>
+      <span>🚀 从聊天到组队交付</span>
+    </div>
+  </div>
+  <div class="scroll-hint">↓</div>
+</header>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee">
+  <div class="mq-track" id="mqTrack">
+    <span>FIND YOUR MISSING PIECE</span><span>UI DESIGNER</span><span>PRODUCT MANAGER</span><span>FRONTEND</span><span>BACKEND</span><span>OPERATIONS</span><span>MARKETING</span><span>EVERY FOUNDER NEEDS THE MISSING PIECE</span>
+  </div>
+</div>
+
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow light reveal">THE PROBLEM</span>
+      <h2 class="sec-title reveal d1" style="margin-top:24px">想法从来不缺，<br>缺的是「对的人」。</h2>
+    </div>
+    <div class="problem-cards">
+      <div class="p-card reveal d1">
+        <div class="ic">🧩</div>
+        <h3>找不到互补的队友</h3>
+        <p>有想法、有执行力，却找不到那个恰好补上自己短板的人 —— 缺的那块拼图，总不在身边。</p>
+      </div>
+      <div class="p-card reveal d2">
+        <div class="ic">🏫</div>
+        <h3>校园彼此割裂</h3>
+        <p>技能、资源与机会分散在不同学校、专业和圈子里，优秀的人彼此看不见。</p>
+      </div>
+      <div class="p-card reveal d3">
+        <div class="ic">💬</div>
+        <h3>社交 ≠ 合作</h3>
+        <p>泛社交平台能连接人，却不为「一起把事做成」而设计 —— 聊得来，不等于做得成。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOLUTION ================= -->
+<section class="dark-sec">
+  <div class="wrap">
+    <span class="eyebrow dark reveal">THE SOLUTION</span>
+    <h2 class="sol-big reveal d1" style="margin-top:28px">
+      <span class="no">不是社交软件</span>，<span class="no">不是招聘平台</span>。<br>
+      Puzly 是围绕<span class="yes">「找对的人一起做事」</span>建立的校园协作网络。
+    </h2>
+    <p class="sec-sub reveal d2" style="margin-top:26px">
+      每个人都有自己能提供的，也都有自己缺少的。Puzly 的核心任务只有一个：帮你找到能与你互补的人，从认识、匹配、聊天，到组队、共同完成项目。
+    </p>
+    <div class="sol-pills reveal d3">
+      <span>🧲 互补匹配</span>
+      <span>✉️ 校园邮箱实名认证</span>
+      <span>🤝 从认识到交付</span>
+      <span>🎯 为「一起做事」而设计</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUCT ================= -->
+<section class="prod-sec" id="product">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow light reveal">THE PRODUCT</span>
+      <h2 class="sec-title reveal d1" style="margin-top:24px">一个网络，<br>从「我是谁」到「我们一起做」。</h2>
+    </div>
+    <div class="prod-grid">
+      <div class="f-card reveal d1">
+        <span class="num">01</span>
+        <div class="ic">👤</div>
+        <h3>Profile <small>主页</small></h3>
+        <p>我会什么 · 我有什么 · 我正在做什么 · 我在找谁 —— 一张主页，让别人一眼看清你能拼在哪。</p>
+      </div>
+      <div class="f-card reveal d2">
+        <span class="num">02</span>
+        <div class="ic">🧲</div>
+        <h3>Match <small>匹配</small></h3>
+        <p>按技能、需求、角色、专业、学校与兴趣做互补匹配 —— 不是看脸，是看「合不合得上」。</p>
+      </div>
+      <div class="f-card reveal d3">
+        <span class="num">03</span>
+        <div class="ic">💬</div>
+        <h3>Messages <small>私信</small></h3>
+        <p>一对一沟通、项目讨论、文件往来 —— 从第一句话，到一个真正的团队。</p>
+      </div>
+      <div class="f-card reveal d4">
+        <span class="num">04</span>
+        <div class="ic">🏠</div>
+        <h3>Community <small>社区</small></h3>
+        <p>项目、想法、经验、活动与合作机会在这里被看见 —— 让好的搭档主动找到你。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MATCH ENGINE ================= -->
+<section class="dark-sec" id="match">
+  <div class="wrap">
+    <div style="text-align:center">
+      <span class="eyebrow dark reveal">THE ENGINE</span>
+      <h2 class="sec-title reveal d1" style="margin-top:24px">匹配的从来不是外貌，<br>是<span style="color:var(--yellow)">互补性</span>。</h2>
+    </div>
+
+    <div class="pz-arena" id="pzArena">
+      <div class="pz pz-left pz-yellow">
+        <svg class="pz-shape" viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V43 C90 43 90 57 80 57 V80 H57 C57 90 43 90 43 80 H25 V57 C15 57 15 43 25 43 Z" fill="#FFD900"/></svg>
+        <div class="pz-body"><small>I HAVE</small><b>Skills<br>Major<br>Resources</b></div>
+      </div>
+      <div class="pz-plus">+</div>
+      <div class="pz pz-right pz-white">
+        <svg class="pz-shape" viewBox="0 0 100 100"><path d="M25 20 H43 C43 10 57 10 57 20 H80 V43 C70 43 70 57 80 57 V80 H25 V57 C35 57 35 43 25 43 Z" fill="#FFFFFF"/></svg>
+        <div class="pz-body"><small>I NEED</small><b>Role<br>Needs<br>Goals</b></div>
+      </div>
+    </div>
+
+    <p class="match-formula reveal">
+      你缺什么 <span class="hl">+</span> 你能提供什么 <span class="hl">×</span> 对方缺什么 <span class="hl">+</span> 对方能提供什么
+    </p>
+    <div class="dim-chips reveal d1">
+      <span>Skills</span><span>Needs</span><span>Role</span><span>Major</span><span>University</span><span>Interest</span><span>Project</span><span>Goals</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOURNEY ================= -->
+<section id="journey">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow light reveal">THE JOURNEY</span>
+      <h2 class="sec-title reveal d1" style="margin-top:24px">从一份主页，<br>到一个做成的项目。</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal d1"><div class="n">01</div><b>Profile</b><small>建立主页<br>亮出技能与需求</small></div>
+      <div class="step reveal d1"><div class="n">02</div><b>Discover</b><small>发现伙伴<br>跨校看见彼此</small></div>
+      <div class="step reveal d2"><div class="n">03</div><b>Match</b><small>互补匹配<br>找到缺的那块</small></div>
+      <div class="step reveal d2"><div class="n">04</div><b>Chat</b><small>开始对话<br>聊想法聊分工</small></div>
+      <div class="step reveal d3"><div class="n">05</div><b>Team</b><small>组建团队<br>各就各位</small></div>
+      <div class="step reveal d3"><div class="n">06</div><b>Project</b><small>交付项目<br>把事做成</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VISION ================= -->
+<section class="vision" id="vision">
+  <h2>
+    <span class="row"><span>Find your</span></span>
+    <span class="row"><span>missing piece.</span></span>
+  </h2>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="dark-sec contact-sec" id="contact">
+  <div class="wrap">
+    <span class="eyebrow dark reveal">JOIN US / INVEST</span>
+    <h2 class="sec-title reveal d1" style="margin-top:26px">让我们一起，<br>把 Puzly 做成。</h2>
+    <p class="sec-sub reveal d2" style="text-align:center">无论你是想加入团队，还是聊聊投资合作 —— 欢迎随时联系。</p>
+    <div class="reveal d3">
+      <a class="email-btn" href="mailto:1746963692syh@gmail.com">
+        <span class="at">✉️</span> 1746963692syh@gmail.com
+      </a>
+    </div>
+    <div class="copy-row reveal d4">
+      <button class="copy-btn" onclick="copyEmail()">📋 点击复制邮箱</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="foot-in">
+    <img src="puzly-logo.jpg" alt="Puzly" onerror="this.remove()">
+    <b>Puzly</b>
+    <span>Every founder needs the missing piece.</span>
+    <span class="right">© 2026 Puzly · Made on campus 🎓</span>
+  </div>
+</footer>
+
+<div id="copyToast">✓ 邮箱已复制</div>
+
+<script>
+/* ---------- marquee: duplicate content for seamless loop ---------- */
+const mq=document.getElementById("mqTrack");
+mq.innerHTML+=mq.innerHTML;
+
+/* ---------- scroll reveal ---------- */
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
+},{threshold:.15});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* puzzle arena + vision big text use same observer */
+[document.getElementById("pzArena"),document.getElementById("vision")].forEach(el=>{
+  if(!el)return;
+  new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){el.classList.add("in");o.disconnect()}})},{threshold:.3}).observe(el);
+});
+
+/* ---------- nav state + progress ---------- */
+const nav=document.getElementById("nav"),prog=document.getElementById("progress");
+addEventListener("scroll",()=>{
+  nav.classList.toggle("scrolled",scrollY>40);
+  const h=document.documentElement;
+  prog.style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+"%";
+},{passive:true});
+
+/* ---------- hero mouse parallax ---------- */
+const pieces=[...document.querySelectorAll(".piece-float:not(.pf-big)")];
+let tx=0,ty=0,cx=0,cy=0;
+addEventListener("mousemove",e=>{
+  tx=e.clientX/innerWidth-.5; ty=e.clientY/innerHeight-.5;
+},{passive:true});
+(function loop(){
+  cx+=(tx-cx)*.06; cy+=(ty-cy)*.06;
+  pieces.forEach(p=>{
+    const d=+p.dataset.depth||20;
+    p.style.transform=`translate(${cx*d}px,${cy*d}px)`;
+  });
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- copy email ---------- */
+function copyEmail(){
+  const em="1746963692syh@gmail.com";
+  const done=()=>{const t=document.getElementById("copyToast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(em).then(done).catch(done)}
+  else{const i=document.createElement("input");i.value=em;document.body.appendChild(i);i.select();try{document.execCommand("copy")}catch(e){}i.remove();done()}
+}
+</script>
+</body>
+</html>
